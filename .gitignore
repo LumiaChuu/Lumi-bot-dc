@@ -1,0 +1,6 @@
+.env
+node_modules/
+.polydev/
+.base/
+*.log
+.DS_Store
