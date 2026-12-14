@@ -19,6 +19,7 @@ const client = new Client({
     IntentsBitField.Flags.Guilds,
     IntentsBitField.Flags.GuildMessages,
     IntentsBitField.Flags.MessageContent,
+    IntentsBitField.Flags.GuildMembers,
   ],
 });
 
@@ -68,6 +69,20 @@ client.on('messageCreate', async (message) => {
   } catch (error) {
     console.error(error);
     return message.reply('⚠️ Terjadi kesalahan. Coba lagi nanti.');
+  }
+});
+
+// Welcome message for new members
+client.on('guildMemberAdd', async (member) => {
+  try {
+    const channel = member.guild.channels.cache.find(
+      (ch) => ch.name === 'welcome' || ch.name === 'general' || ch.name === 'umum'
+    );
+    if (channel) {
+      channel.send(`👋 Selamat datang ${member} di ${member.guild.name}!`);
+    }
+  } catch (error) {
+    console.error('Welcome error:', error);
   }
 });
 
