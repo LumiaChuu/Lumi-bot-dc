@@ -275,6 +275,21 @@ function poll(message, args) {
   });
 }
 
+// games helper
+function games(message, args) {
+  const userId = message.author.id;
+  const session = gameSessions.get(userId);
+  if (!session) {
+    return message.reply('❗ Kamu belum memulai game. Ketik `!game start` dulu.');
+  }
+  const remaining = 5 - session.attempts;
+  const embed = new EmbedBuilder()
+    .setTitle('🎮 Status Game')
+    .setDescription(`Target: ${session.target}\nPercobaan: ${session.attempts}/5\nSisa: ${remaining}`)
+    .setColor('#5865F2');
+  return message.channel.send({ embeds: [embed] });
+}
+
 // Build command map
 const commandMap = new Map();
 commandMap.set('ping', ping);
@@ -298,17 +313,3 @@ module.exports = {
   badWords,
   gameSessions,
 };
-
-function games(message, args) {
-  const userId = message.author.id;
-  const session = gameSessions.get(userId);
-  if (!session) {
-    return message.reply('❗ Kamu belum memulai game. Ketik `!game start` dulu.');
-  }
-  const remaining = 5 - session.attempts;
-  const embed = new EmbedBuilder()
-    .setTitle('🎮 Status Game')
-    .setDescription(`Target: ${session.target}\nPercobaan: ${session.attempts}/5\nSisa: ${remaining}`)
-    .setColor('#5865F2');
-  return message.channel.send({ embeds: [embed] });
-}
