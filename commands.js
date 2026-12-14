@@ -1,5 +1,4 @@
 const { config } = require('./lib/config');
-const moderation = require('./lib/moderation');
 const game = require('./lib/game');
 
 const general = require('./commands/general');
@@ -59,11 +58,9 @@ commandMap.set('reminder', async (message, args) => {
 
 module.exports = {
   commandMap,
-  badWords: moderation.badWords,
   gameSessions: game.gameSessions,
   cooldowns,
   config,
-  containsBadWords: moderation.containsBadWords,
   isOnCooldown,
   setCooldown,
   remainingCooldown,

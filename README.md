@@ -5,7 +5,6 @@ Bot Discord multifungsi bernama **Lumi** dengan kepribadian AI yang ramah dan su
 ## Fitur
 
 - **AI Chat** (`!lumi <pesan>`) — Powered by Groq Chat Completions (model `openai/gpt-oss-120b`)
-- **Moderasi otomatis** — Filter kata kotor
 - **Mini-game Tebak Angka** (`!game start`, `!game <angka>`, `!games`)
 - **Kutipan inspiratif** (`!quote`)
 - **Cerita lucu** (`!joke`)

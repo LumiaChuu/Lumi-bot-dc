@@ -4,7 +4,6 @@ const { Client, IntentsBitField } = require('discord.js');
 const {
   commandMap,
   config,
-  containsBadWords,
   isOnCooldown,
   setCooldown,
   remainingCooldown,
@@ -29,19 +28,9 @@ client.once('clientReady', () => {
   reminders.start(client);
 });
 
-// Auto-moderasi: hapus pesan dengan kata tidak pantos
+// Tidak ada sensor kata — semua pesan bebas diproses
 client.on('messageCreate', async (message) => {
   if (message.author.bot) return;
-
-  if (containsBadWords(message.content)) {
-    try {
-      await message.delete();
-      await message.author.send('⚠️ Pesan kamu dihapus karena mengandung kata yang tidak pantos.');
-    } catch (error) {
-      logger.error('Moderation error:', error.message);
-    }
-    return;
-  }
 
   const prefix = config.prefix || '!';
   const mentionPrefix = `<@${client.user?.id}>`;

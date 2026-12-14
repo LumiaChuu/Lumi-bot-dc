@@ -33,7 +33,6 @@ test('NO_COOLDOWN berisi help dan ping', () => {
   assert.ok(registry.NO_COOLDOWN.has('ping'));
 });
 
-test('badWords dan gameSessions diekspor untuk kompatibilitas', () => {
-  assert.ok(Array.isArray(registry.badWords));
+test('gameSessions diekspor untuk kompatibilitas', () => {
   assert.ok(registry.gameSessions instanceof Map);
 });
