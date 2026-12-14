@@ -52,17 +52,22 @@ Bot Discord multifungsi bernama **Lumi** dengan kepribadian AI yang ramah dan su
 | `!weather` | Cek cuaca |
 | `!joke` | Cerita lucu |
 | `!translate <teks> <bahasa>` | Terjemahkan teks |
-| `!game start` | Mulai game tebak angka |
-| `!game <angka>` | Tebak angka |
-| `!game stop` | Hentikan game |
-| `!games` | Cek status game |
+| `!game start` 🔒 | Mulai game tebak angka |
+| `!game <angka>` 🔒 | Tebak angka |
+| `!game stop` 🔒 | Hentikan game |
+| `!games` 🔒 | Cek status game |
 | `!botinfo` | Info bot |
 | `!avatar` | Tampilkan avatar user |
 | `!serverinfo` | Info server |
 | `!calc <ekspresi>` | Kalkulator sederhana |
-| `!poll <pertanyaan>` | Buat poll |
-| `!remind <menit> <teks>` | Set pengingat |
+| `!poll <pertanyaan>` 🔒 | Buat poll |
+| `!remind <menit> <teks>` 🔒 | Set pengingat |
 | `!invite` | Link invite bot |
+
+## Izin & Hot-reload
+
+- **Perintah 🔒 khusus admin** — hanya bisa dipakai user dengan izin `Administrator`, `Manage Guild`, atau `Manage Messages`, pemilik server, atau yang terdaftar di `ADMIN_USER_IDS`. Daftar perintah admin-only bisa diubah lewat `ADMIN_ONLY_COMMANDS` (pisah koma); kosongkan untuk memakai default (`poll, remind, reminder, game, games, leaderboard`).
+- **Hot-reload `.env`** — perubahan file `.env` langsung diterapkan tanpa restart bot (kecuali `DISCORD_TOKEN` yang tetap butuh restart karena bot sudah login). Matikan dengan `CONFIG_WATCH=0`.
 
 ## Lisensi
 

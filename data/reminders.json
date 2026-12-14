@@ -1,0 +1,11 @@
+[
+  {
+    "id": 1,
+    "userId": "user1",
+    "channelId": "chan1",
+    "guildId": null,
+    "text": "tes",
+    "dueAt": 1797280694570,
+    "createdAt": 1797280094570
+  }
+]

@@ -11,8 +11,12 @@ async function lumiCommand(message, args) {
     );
   }
 
+  if (args.length === 0) {
+    return message.reply('💬 Silakan beri aku pesan, contoh: `!lumi apa kabar?`');
+  }
+
   const userMessage = args.join(' ');
-  const reply = await lumi.getLumiAIResponse(message.author.id, userMessage || 'Halo');
+  const reply = await lumi.getLumiAIResponse(message.author.id, userMessage);
 
   return message.reply({
     embeds: [

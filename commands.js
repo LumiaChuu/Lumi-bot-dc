@@ -1,5 +1,6 @@
 const { config } = require('./lib/config');
 const game = require('./lib/game');
+const permissions = require('./lib/permissions');
 
 const general = require('./commands/general');
 const helpCmd = require('./commands/help');
@@ -10,14 +11,28 @@ const gameCmds = require('./commands/game');
 // Cooldown per-user: `${userId}:${cmdName}` -> timestamp
 const cooldowns = new Map();
 
-const COOLDOWN_MS = Math.max(0, config.cooldownSeconds) * 1000;
 const NO_COOLDOWN = new Set(['help', 'ping']);
+
+// Dibaca dinamis agar perubahan COOLDOWN_SECONDS lewat hot-reload langsung berlaku.
+function getCooldownMs() {
+  return Math.max(0, config.cooldownSeconds) * 1000;
+}
+
+function cleanupCooldowns() {
+  const now = Date.now();
+  const limit = getCooldownMs();
+  for (const [key, timestamp] of cooldowns) {
+    if (now - timestamp > limit) cooldowns.delete(key);
+  }
+}
+const cleanupTimer = setInterval(cleanupCooldowns, 60 * 1000);
+if (cleanupTimer.unref) cleanupTimer.unref();
 
 function isOnCooldown(userId, cmdName) {
   const key = `${userId}:${cmdName}`;
   const last = cooldowns.get(key);
   if (!last) return false;
-  return Date.now() - last < COOLDOWN_MS;
+  return Date.now() - last < getCooldownMs();
 }
 
 function setCooldown(userId, cmdName) {
@@ -26,7 +41,7 @@ function setCooldown(userId, cmdName) {
 
 function remainingCooldown(userId, cmdName) {
   const last = cooldowns.get(`${userId}:${cmdName}`);
-  return last ? Math.max(0, COOLDOWN_MS - (Date.now() - last)) : 0;
+  return last ? Math.max(0, getCooldownMs() - (Date.now() - last)) : 0;
 }
 
 const commandMap = new Map();
@@ -64,5 +79,13 @@ module.exports = {
   isOnCooldown,
   setCooldown,
   remainingCooldown,
+  getCooldownMs,
   NO_COOLDOWN,
+  canRun: permissions.canRun,
+  isAdmin: permissions.isAdmin,
+  isAdminOnly: permissions.isAdminOnly,
+  denyMessage: permissions.denyMessage,
+  get ADMIN_ONLY() {
+    return permissions.getAdminOnlySet();
+  },
 };

@@ -57,6 +57,9 @@ async function calcCommand(message, args) {
   const expr = args.join(' ');
   try {
     const sanitized = expr.replace(/[^\d+\-*/().\s]/g, '');
+    if (!/^[\d\s+\-*/().]+$/.test(sanitized)) {
+      return message.reply('❌ Ekspresi tidak valid.');
+    }
     const result = Function('"use strict";return (' + sanitized + ')')();
     return message.reply(`🧮 ${expr} = ${result}`);
   } catch (e) {
@@ -78,7 +81,8 @@ async function remindCommand(message, args) {
   }
 
   const MAX = 30 * 24 * 60 * 60 * 1000; // 30 hari
-  if (ms < 30 * 1000) return message.reply('❌ Durasi minimal 30 detik.');
+  const MIN = config.reminderMinMs;
+  if (ms < MIN) return message.reply(`❌ Durasi minimal ${Math.ceil(MIN / 1000)} detik.`);
   if (ms > MAX) return message.reply('❌ Durasi maksimal 30 hari.');
 
   const reminder = reminders.add({
@@ -112,6 +116,7 @@ async function reminderListCommand(message) {
       }),
     ],
   });
+  return message.reply(`📋 Menampilkan ${list.length} pengingat aktif.`);
 }
 
 async function reminderCancelCommand(message, args) {

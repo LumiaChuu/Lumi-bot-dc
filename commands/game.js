@@ -69,7 +69,7 @@ async function gamesCommand(message) {
     return message.reply(`❗ Kamu belum memulai game. Ketik \`${config.prefix}game start\` dulu.`);
   }
   const remaining = game.MAX_ATTEMPTS - session.attempts;
-  return message.channel.send({
+  await message.channel.send({
     embeds: [
       embed({
         title: '🎮 Status Game',
@@ -78,6 +78,7 @@ async function gamesCommand(message) {
       }),
     ],
   });
+  return message.reply('🎮 Status game ditampilkan di atas.');
 }
 
 async function leaderboardCommand(message) {

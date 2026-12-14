@@ -1,5 +1,6 @@
 const { embed, COLORS } = require('../lib/util');
 const { config } = require('../lib/config');
+const { isAdminOnly } = require('../lib/permissions');
 
 const GROUPS = [
   {
@@ -50,13 +51,19 @@ const GROUPS = [
 function buildHelp(prefix) {
   const fields = GROUPS.map((group) => ({
     name: group.name,
-    value: group.commands.map(([cmd, desc]) => `\`${prefix}${cmd}\` — ${desc}`).join('\n'),
+    value: group.commands
+      .map(([cmd, desc]) => {
+        const base = cmd.split(' ')[0];
+        const lock = isAdminOnly(base) ? ' 🔒' : '';
+        return `\`${prefix}${cmd}\` — ${desc}${lock}`;
+      })
+      .join('\n'),
     inline: false,
   }));
 
   return embed({
     title: `🤖 Lumi Bot — Daftar Perintah`,
-    description: `Prefix aktif: \`${prefix}\`\nContoh: \`${prefix}lumi halo\`, \`${prefix}weather Jakarta\`, \`${prefix}remind 10m istirahat\``,
+    description: `Prefix aktif: \`${prefix}\`\n🔒 = khusus admin server.\nContoh: \`${prefix}lumi halo\`, \`${prefix}weather Jakarta\`, \`${prefix}remind 10m istirahat\``,
     color: COLORS.primary,
     fields,
   });

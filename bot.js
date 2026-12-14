@@ -8,10 +8,14 @@ const {
   setCooldown,
   remainingCooldown,
   NO_COOLDOWN,
+  canRun,
+  denyMessage,
 } = require('./commands');
 const stats = require('./lib/stats');
+const game = require('./lib/game');
 const reminders = require('./lib/reminders');
 const logger = require('./lib/logger');
+const { validate, watchConfig } = require('./lib/config');
 
 const client = new Client({
   intents: [
@@ -26,6 +30,12 @@ client.once('clientReady', () => {
   logger.info(`✅ Logged in as ${client.user.tag}`);
   logger.info(`Prefix aktif: "${config.prefix}" • cooldown ${config.cooldownSeconds}s • AI: ${config.groq.apiKey ? 'Groq' : 'fallback lokal'}`);
   reminders.start(client);
+  if (config.configWatch) {
+    watchConfig((changed) => {
+      logger.info(`Config dimuat ulang: ${changed.join(', ')} (prefix sekarang "${config.prefix}")`);
+    });
+    logger.info('Hot-reload .env aktif — perubahan .env langsung diterapkan tanpa restart.');
+  }
 });
 
 // Tidak ada sensor kata — semua pesan bebas diproses
@@ -52,11 +62,17 @@ client.on('messageCreate', async (message) => {
     const wait = Math.ceil(remainingCooldown(message.author.id, cmdName) / 1000);
     return message.reply(`⏳ Tunggu ${wait} detik lagi sebelum memakai \`${cmdName}\`.`);
   }
-  setCooldown(message.author.id, cmdName);
+  if (!NO_COOLDOWN.has(cmdName) && commandMap.has(cmdName)) {
+    setCooldown(message.author.id, cmdName);
+  }
 
   const command = commandMap.get(cmdName);
   if (!command) {
     return message.reply(`❓ Perintah tidak dikenal. Ketik \`${config.prefix}help\` untuk daftar perintah.`);
+  }
+
+  if (!canRun(message, cmdName)) {
+    return message.reply(denyMessage(cmdName));
   }
 
   try {
@@ -70,12 +86,9 @@ client.on('messageCreate', async (message) => {
 
 // Pesan sambutan untuk member baru
 client.on('guildMemberAdd', async (member) => {
+  if (!config.welcomeChannelId) return;
   try {
-    const channel =
-      member.guild.channels.cache.get(config.welcomeChannelId) ||
-      member.guild.channels.cache.find(
-        (ch) => ch.name === 'welcome' || ch.name === 'general' || ch.name === 'umum'
-      );
+    const channel = member.guild.channels.cache.get(config.welcomeChannelId);
     if (channel) {
       await channel.send(`👋 Selamat datang ${member} di **${member.guild.name}**! Jangan lupa baca aturan ya.`);
     }
@@ -90,9 +103,20 @@ client.on('disconnect', () => logger.warn('Terputus dari gateway, mencoba menyam
 
 process.on('unhandledRejection', (reason) => logger.error('Unhandled rejection:', String(reason)));
 
+try {
+  validate();
+} catch (error) {
+  logger.error(error.message);
+  process.exit(1);
+}
+
 client
   .login(config.token)
-  .then(() => reminders.load())
+  .then(() => {
+    reminders.load();
+    stats.loadStats();
+    game.loadGame();
+  })
   .catch((error) => {
     logger.error('Gagal login ke Discord:', error.message);
     process.exit(1);

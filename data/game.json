@@ -1,0 +1,32 @@
+[
+  {
+    "userId": "u1",
+    "target": 29,
+    "attempts": 0,
+    "startedAt": 1797280099386
+  },
+  {
+    "userId": "u2",
+    "target": 30,
+    "attempts": 0,
+    "startedAt": 1797280099389
+  },
+  {
+    "userId": "b",
+    "target": 6,
+    "attempts": 2,
+    "startedAt": 1797280099395
+  },
+  {
+    "userId": "a",
+    "attempts": null,
+    "totalGames": 1,
+    "bestAttempts": 1
+  },
+  {
+    "userId": "b",
+    "attempts": null,
+    "totalGames": 1,
+    "bestAttempts": 2
+  }
+]

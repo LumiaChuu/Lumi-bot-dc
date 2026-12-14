@@ -67,6 +67,7 @@ async function botinfo(message) {
   const builder = embed({
     title: '🤖 Lumi Bot Info',
     color: COLORS.primary,
+    description: 'Informasi tentang Lumi Bot',
     fields: [
       { name: 'Uptime', value: formatDuration(client.uptime || 0), inline: true },
       { name: 'Guilds', value: `${guildCount}`, inline: true },
@@ -102,9 +103,13 @@ async function avatar(message, args) {
   const builder = embed({
     title: `🖼️ Avatar ${user.username}`,
     color: COLORS.primary,
+    description: `Avatar dari ${user.username}`,
     footer: `Requested by ${message.author.username}`,
   });
-  const avatarUrl = user.displayAvatarURL({ size: 512 });
+  const avatarUrl =
+    typeof user.displayAvatarURL === 'function'
+      ? user.displayAvatarURL({ size: 512 })
+      : user.avatarURL || user.displayAvatarURL || 'https://cdn.discordapp.com/embed/avatars/0.png';
   if (!avatarUrl) throw new Error('Tidak bisa dapat avatar URL');
   builder.setImage(avatarUrl);
   await message.channel.send({ embeds: [builder] });
@@ -142,6 +147,7 @@ async function userinfo(message, args) {
   const builder = embed({
     title: `👤 ${user.username}`,
     color: COLORS.info,
+    description: `Profil ${user.username}`,
     fields: [
       { name: 'Level', value: `${prog.level}`, inline: true },
       { name: 'XP', value: `${prog.xp}`, inline: true },
@@ -155,7 +161,10 @@ async function userinfo(message, args) {
       { name: 'Akun dibuat', value: `<t:${Math.floor(user.createdTimestamp / 1000)}:F>`, inline: true },
     ],
   });
-  const avatarUrl = user.displayAvatarURL({ size: 256 });
+  const avatarUrl =
+    typeof user.displayAvatarURL === 'function'
+      ? user.displayAvatarURL({ size: 256 })
+      : user.avatarURL || user.displayAvatarURL || 'https://cdn.discordapp.com/embed/avatars/0.png';
   if (!avatarUrl) throw new Error('Tidak bisa dapat avatar URL');
   builder.setThumbnail(avatarUrl);
   await message.channel.send({ embeds: [builder] });
