@@ -61,14 +61,17 @@ async function joke(message) {
 
 async function botinfo(message) {
   const client = message.client;
+  const guildCount = client.guilds?.cache?.size ?? 0;
+  const userCount = client.users?.cache?.size ?? 0;
+  const wsPing = Math.round(client.ws.ping);
   const builder = embed({
     title: '🤖 Lumi Bot Info',
     color: COLORS.primary,
     fields: [
       { name: 'Uptime', value: formatDuration(client.uptime || 0), inline: true },
-      { name: 'Guilds', value: `${client.guilds.cache.size}`, inline: true },
-      { name: 'Users', value: `${client.users.cache.size}`, inline: true },
-      { name: 'WebSocket ping', value: `${Math.round(client.ws.ping)} ms`, inline: true },
+      { name: 'Guilds', value: `${guildCount}`, inline: true },
+      { name: 'Users', value: `${userCount}`, inline: true },
+      { name: 'WebSocket ping', value: `${wsPing} ms`, inline: true },
       { name: 'Node.js', value: process.version, inline: true },
       { name: 'Prefix', value: `\`${config.prefix}\``, inline: true },
       { name: 'Memori AI', value: `${config.lumiMemorySize} pesan/user`, inline: true },
@@ -79,13 +82,31 @@ async function botinfo(message) {
 }
 
 async function avatar(message, args) {
-  const user = message.mentions.users.first() || args[0] || message.author;
+  let user = message.mentions?.users?.first();
+  if (!user && args[0]) {
+    // args[0] bisa berupa user ID atau mention string
+    const id = String(args[0]).replace(/<@!?|>/g, '');
+    // Fallback: coba ambil dari data pesan jika ada, atau dari message.author
+    if (message.mentions?.users?.size > 0) {
+      user = message.mentions.users.first();
+    } else if (message.mentions?.users?.map(u => u.id).includes(id)) {
+      // coba cari di daftar mention jika ada
+      const mentionedIds = message.mentions.users.map(u => u.id);
+      user = message.client.users.cache.get(id) || message.author;
+    } else {
+      user = message.author;
+    }
+  } else if (!user) {
+    user = message.author;
+  }
   const builder = embed({
     title: `🖼️ Avatar ${user.username}`,
     color: COLORS.primary,
     footer: `Requested by ${message.author.username}`,
   });
-  builder.setImage(user.displayAvatarURL({ size: 512 }));
+  const avatarUrl = user.displayAvatarURL({ size: 512 });
+  if (!avatarUrl) throw new Error('Tidak bisa dapat avatar URL');
+  builder.setImage(avatarUrl);
   await message.channel.send({ embeds: [builder] });
 }
 
@@ -113,8 +134,8 @@ async function serverinfo(message) {
 }
 
 async function userinfo(message, args) {
-  const user = message.mentions.users.first() || message.author;
-  const member = message.guild?.members.cache.get(user.id);
+  const user = message.mentions?.users?.first() || message.author;
+  const member = message.guild?.members?.cache?.get(user.id);
   const entry = stats.get(user.id);
   const prog = stats.progress(entry.xp);
 
@@ -134,7 +155,9 @@ async function userinfo(message, args) {
       { name: 'Akun dibuat', value: `<t:${Math.floor(user.createdTimestamp / 1000)}:F>`, inline: true },
     ],
   });
-  builder.setThumbnail(user.displayAvatarURL({ size: 256 }));
+  const avatarUrl = user.displayAvatarURL({ size: 256 });
+  if (!avatarUrl) throw new Error('Tidak bisa dapat avatar URL');
+  builder.setThumbnail(avatarUrl);
   await message.channel.send({ embeds: [builder] });
 }
 
