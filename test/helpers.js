@@ -4,6 +4,7 @@
 function makeMessage(overrides = {}) {
   const replies = [];
   const channelSends = [];
+  const reactions = [];
   const message = {
     id: 'msg1',
     content: '',
@@ -15,12 +16,20 @@ function makeMessage(overrides = {}) {
       id: 'chan1',
       send: async (payload) => {
         channelSends.push(payload);
-        return { react: async () => {}, edit: async () => {}, createdTimestamp: Date.now() };
+        return {
+          react: async (emoji) => { reactions.push(emoji); },
+          edit: async () => {},
+          createdTimestamp: Date.now(),
+        };
       },
     },
     reply: async (payload) => {
       replies.push(payload);
-      return { react: async () => {}, edit: async () => {}, createdTimestamp: Date.now() };
+      return {
+        react: async (emoji) => { reactions.push(emoji); },
+        edit: async () => {},
+        createdTimestamp: Date.now(),
+      };
     },
     delete: async () => true,
     createdTimestamp: Date.now(),
@@ -28,6 +37,7 @@ function makeMessage(overrides = {}) {
   };
   message.replies = replies;
   message.channelSends = channelSends;
+  message.reactions = reactions;
   return message;
 }
 

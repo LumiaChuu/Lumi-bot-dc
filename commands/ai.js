@@ -1,4 +1,5 @@
 const { embed, COLORS, truncate } = require('../lib/util');
+const { config } = require('../lib/config');
 const lumi = require('../lib/lumi');
 
 async function lumiCommand(message, args) {
@@ -6,13 +7,13 @@ async function lumiCommand(message, args) {
     const cleared = lumi.resetMemory(message.author.id);
     return message.reply(
       cleared
-        ? '🧹 Memori percakapan kita sudah dihapus. Kita mulai dari nol!'
-        : '🧹 Belum ada memori yang perlu dihapus kok.'
+        ? '🎤 Encore selesai! Memori percakapan kita sudah dihapus — kita mulai stage baru dari nol!'
+        : '🎤 Belum ada memori yang perlu dihapus kok, Lumina.'
     );
   }
 
   if (args.length === 0) {
-    return message.reply('💬 Silakan beri aku pesan, contoh: `!lumi apa kabar?`');
+    return message.reply(`💬 Lumi on stage nih! 🎤 Beri aku pesan, contoh: \`${config.prefix}lumi apa kabar?\``);
   }
 
   const userMessage = args.join(' ');
@@ -21,10 +22,10 @@ async function lumiCommand(message, args) {
   return message.reply({
     embeds: [
       embed({
-        title: `💬 Lumi — ${message.author.username}`,
+        title: `🎤 Lumi on Stage — ${message.author.username}`,
         description: truncate(reply, 4000),
         color: COLORS.info,
-        footer: 'Lumi AI • Groq + fallback lokal',
+        footer: 'Lumi • Idol AI Genki • Groq + fallback lokal',
       }),
     ],
   });

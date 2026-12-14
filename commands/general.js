@@ -1,6 +1,7 @@
 const { embed, COLORS, formatDuration } = require('../lib/util');
 const stats = require('../lib/stats');
 const { config } = require('../lib/config');
+const idol = require('../lib/idol');
 
 const QUOTES = [
   'Satu-satunya cara untuk melakukan pekerjaan hebat adalah mencintai apa yang kamu lakukan. – Steve Jobs',
@@ -32,7 +33,7 @@ async function ping(message) {
   const ws = Math.round(message.client.ws.ping);
   const builder = embed({
     title: '🏓 Pong!',
-    description: 'Lumi masih hidup dan siap membantu! ✨',
+    description: 'Lumi on stage dan siap tampil buat para Lumina! ✨',
     color: COLORS.success,
     fields: [
       { name: 'Round-trip', value: `${roundtrip} ms`, inline: true },
@@ -47,7 +48,7 @@ async function quote(message) {
   await message.channel.send({
     embeds: [
       embed({
-        title: '💡 Kutipan Inspiratif',
+        title: '🎤 Kata Hari Ini dari Panggung Lumi',
         description: pick(QUOTES),
         color: COLORS.warning,
       }),
@@ -59,15 +60,319 @@ async function joke(message) {
   await message.reply(pick(JOKES));
 }
 
+async function setlist(message, args) {
+  const count = Number.parseInt(args[0], 10);
+  const { songs, requested } = idol.buildSetlistFromRequests(Number.isFinite(count) ? count : 3);
+  const queueMap = new Map(idol.listRequests().map((r) => [r.title, r]));
+  const list = songs
+    .map((s, i) => {
+      const req = queueMap.get(s.title);
+      const tag = req ? ` 🎶 *(request dari <@${req.userId}>)*` : '';
+      return `${i + 1}. 🎵 **${s.title}** — ${s.genre}${tag}`;
+    })
+    .join('\n');
+  const note =
+    requested > 0
+      ? `${requested} lagu dari antrean request Lumina didahulukan! 🎶`
+      : 'Belum ada request — request lagu favoritmu dengan `!request` ya!';
+  await message.channel.send({
+    embeds: [
+      embed({
+        title: '🎤 Setlist Konser Lumi Malam Ini',
+        description: `Lumi akan menyanyikan:\n${list}\n\n${note}\nKetik \`${config.prefix}song\` untuk dengar satu lagu!`,
+        color: COLORS.primary,
+        footer: 'Lumi on stage! ✨',
+      }),
+    ],
+  });
+}
+
+function songEmbed(found) {
+  const lyrics = found.lyrics.map((line) => `♪ ${line}`).join('\n');
+  return embed({
+    title: `🎵 ${found.title}`,
+    description: `${lyrics}\n\n— dinyanyikan Lumi untuk para Lumina 💜`,
+    color: COLORS.warning,
+    fields: [
+      { name: 'Genre', value: found.genre, inline: true },
+      { name: 'Mood', value: found.mood, inline: true },
+    ],
+    footer: 'Lumi on stage! ✨',
+  });
+}
+
+/** Efek lightstick: reaksi emoji berurutan pada pesan lagu (gagal = diam). */
+async function lightstickReact(sent) {
+  if (!sent || typeof sent.react !== 'function') return;
+  for (const emoji of ['✨', '🎤', '💜']) {
+    try {
+      await sent.react(emoji);
+    } catch {
+      // abaikan — efek lightstick tidak boleh menggagalkan lagu
+    }
+  }
+}
+
+async function song(message, args) {
+  const query = args.join(' ').trim();
+  let found = null;
+  let fromRequest = null;
+
+  if (!query) {
+    // Tanpa argumen: nyanyikan request terdepan bila ada, selain itu acak.
+    fromRequest = idol.dequeueRequest();
+    found = fromRequest
+      ? idol.SONGS.find((s) => s.title === fromRequest.title) || idol.pickSong('')
+      : idol.pickSong('');
+  } else {
+    found = idol.pickSong(query);
+  }
+
+  if (!found) {
+    return message.reply(
+      `🎤 Lagu "${query}" belum ada di setlist Lumi nih. Coba \`setlist\` atau cari berdasarkan mood, misalnya \`song semangat\`.`
+    );
+  }
+
+  const requestNote = fromRequest
+    ? `\n🎶 Lagu request dari <@${fromRequest.userId}> — sudah dinyanyikan!`
+    : '';
+  const sent = await message.channel.send({
+    embeds: [
+      songEmbed(found),
+      embed({
+        title: '🎉 Encore!',
+        description:
+          'Penonton berteriak "ENCORE! ENCORE!" 🎤\n' +
+          `Lumi membawakan lagu penutup spesial buat kamu, ${message.author.username}!\n\n` +
+          `Ketik \`${config.prefix}request <judul/mood>\` untuk request lagu berikutnya, atau \`${config.prefix}setlist\` untuk lihat daftar lagu.${requestNote}`,
+        color: COLORS.primary,
+        footer: 'Lumi on stage! ✨',
+      }),
+    ],
+  });
+  await lightstickReact(sent);
+}
+
+async function encore(message) {
+  const found = idol.pickEncore();
+  await message.channel.send({
+    embeds: [
+      embed({
+        title: '🎉 Encore Diminta!',
+        description:
+          `Para Lumina meneriakkan "ENCORE!" — Lumi kembali ke panggung membawakan \`"${found.title}"\`! 🎤✨\n` +
+          `Ketik \`${config.prefix}request <judul/mood>\` kalau mau request lagu lain.`,
+        color: COLORS.primary,
+      }),
+      songEmbed(found),
+    ],
+  });
+}
+
+async function request(message, args) {
+  const query = args.join(' ').trim();
+  if (!query) {
+    return message.reply(
+      `🎤 Request lagu apa, Lumina? Contoh: \`${config.prefix}request semangat\` atau \`${config.prefix}request lightstick\`.`
+    );
+  }
+  const result = idol.addRequest({
+    userId: message.author.id,
+    username: message.author.username,
+    query,
+  });
+  if (!result.ok) {
+    if (result.reason === 'duplicate') {
+      return message.reply(
+        `🎤 Lagu **"${result.song.title}"** sudah ada di antrean request nih — sabar ya, Lumi pasti menyanyikannya! 🎶`
+      );
+    }
+    return message.reply(
+      `🎤 Lagu "${query}" belum ada di katalog Lumi. Coba judul/mood lain, misalnya \`request semangat\`.`
+    );
+  }
+  const queue = idol.listRequests();
+  const position = queue.findIndex((r) => r.id === result.request.id) + 1;
+  const newBadge = stats.awardBadge(message.author.id, 'requester');
+  const badgeNote = newBadge ? ` 🎁 Kamu juga dapat badge baru: ${stats.REQUESTER_BADGE}!` : '';
+  return message.reply(
+    `🎶 Request diterima! **"${result.song.title}"** masuk antrean ke-${position} dari ${message.author.username}. Lumi akan menyanyikannya di konser berikutnya! 🎤${badgeNote}`
+  );
+}
+
+async function requests(message) {
+  const queue = idol.listRequests();
+  if (queue.length === 0) {
+    return message.reply(
+      `🎤 Antrean request masih kosong. Jadi yang pertama request lagu dengan \`${config.prefix}request <judul/mood>\`!`
+    );
+  }
+  const lines = queue
+    .map((r, i) => `${i + 1}. 🎵 **${r.title}** — dari <@${r.userId}>`)
+    .join('\n');
+  return message.channel.send({
+    embeds: [
+      embed({
+        title: '🎤 Antrean Request Lumina',
+        description: lines,
+        color: COLORS.primary,
+        footer: 'Lumi on stage! ✨',
+      }),
+    ],
+  });
+}
+
+async function birthday(message, args) {
+  const sub = (args[0] || '').toLowerCase();
+  const target =
+    message.mentions?.users?.first() ||
+    (args[0] && /^\d{17,20}$/.test(args[0]) ? { id: args[0], username: args[0] } : null);
+
+  // !birthday <DD-MM> — atur ulang tahun sendiri
+  if (!target && args.length > 0) {
+    const parsed = idol.parseBirthday(args.join(' '));
+    if (!parsed) {
+      return message.reply(
+        `🎂 Formatnya \`DD-MM\`, misalnya \`${config.prefix}birthday 17-08\`.`
+      );
+    }
+    stats.setBirthday(message.author.id, parsed.month, parsed.day);
+    const days = idol.daysUntilBirthday(parsed.month, parsed.day);
+    const countdown =
+      days === 0
+        ? 'Hari ini! 🎉'
+        : days === 1
+          ? 'Besok! 🎈'
+          : `${days} hari lagi.`;
+    return message.reply(
+      `🎂 Siap! Ulang tahun ${message.author.username} dicatat: **${parsed.day}-${String(parsed.month).padStart(2, '0')}**. Konser spesial Lumi menunggumu ${countdown}`
+    );
+  }
+
+  // !birthday [@user] — konser ulang tahun
+  const user = target || message.author;
+  const bday = stats.getBirthday(user.id);
+  if (!bday) {
+    return message.reply(
+      target
+        ? `🎂 ${user.username} belum mengatur ulang tahunnya. Suruh dia ketik \`${config.prefix}birthday <DD-MM>\` dulu ya!`
+        : `🎂 Kamu belum mengatur ulang tahun. Ketik \`${config.prefix}birthday <DD-MM>\`, misalnya \`${config.prefix}birthday 17-08\`.`
+    );
+  }
+
+  const today = new Date();
+  const isToday = idol.isBirthdayOn(bday.month, bday.day, today);
+  const days = idol.daysUntilBirthday(bday.month, bday.day, today);
+  const dateStr = `${bday.day}-${String(bday.month).padStart(2, '0')}`;
+
+  if (isToday) {
+    const bonus = stats.awardBirthdayBonus(user.id, today.getFullYear());
+    const bonusNote = bonus.awarded
+      ? `🎁 Kamu dapat **+${stats.BIRTHDAY_BONUS_XP} XP** dan badge ${stats.BIRTHDAY_BADGE}!`
+      : `🎁 Bonus ulang tahunmu tahun ini sudah pernah diterima — badge ${stats.BIRTHDAY_BADGE} tetap milikmu!`;
+    const sent = await message.channel.send({
+      embeds: [
+        embed({
+          title: `🎂 Selamat Ulang Tahun, ${user.username}!`,
+          description:
+            `Hari ini hari spesial <@${user.id}>! 🎉 Lumi membawakan konser ulang tahun khusus buat kamu!\n\n` +
+            idol.BIRTHDAY_SONG.lyrics.map((line) => `♪ ${line}`).join('\n') +
+            `\n\n${bonusNote}`,
+          color: COLORS.warning,
+          footer: 'Happy birthday, Lumina! 🎂✨',
+        }),
+      ],
+    });
+    await lightstickReact(sent);
+    return;
+  }
+
+  const countdown =
+    days === 1 ? 'Besok! 🎈' : days === 0 ? 'Hari ini! 🎉' : `${days} hari lagi.`;
+  return message.reply(
+    `🎂 Ulang tahun ${user.username}: **${dateStr}** — ${countdown} Siapkan lightstick-mu, Lumi akan konser spesial! 🎤`
+  );
+}
+
+async function album(message) {
+  const lines = idol.SONGS.map(
+    (s, i) => `${i + 1}. 🎵 **${s.title}** — ${s.genre} • mood: ${s.mood}`
+  );
+  await message.channel.send({
+    embeds: [
+      embed({
+        title: '📀 Album Lumi — Semua Lagu',
+        description:
+          `${lines.join('\n')}\n\n` +
+          `Plus lagu spesial 🎂 **${idol.BIRTHDAY_SONG.title}** (genre: ${idol.BIRTHDAY_SONG.genre})!\n` +
+          `Ketik \`${config.prefix}song <judul/mood>\` untuk dengar, atau \`${config.prefix}request <judul/mood>\` untuk pesan lagu.`,
+        color: COLORS.primary,
+        footer: 'Lumi on stage! ✨',
+      }),
+    ],
+  });
+}
+
+async function concert(message, args) {
+  const count = Number.parseInt(args[0], 10);
+  const result = await idol.announceConcert(message.client, Number.isFinite(count) ? count : 3);
+  if (!result.ok) {
+    return message.reply(
+      result.reason === 'nochannel'
+        ? '🎤 Lumi belum menemukan channel pengumuman konser. Atur `CONCERT_CHANNEL_ID` atau `WELCOME_CHANNEL_ID` di `.env` ya!'
+        : '🎤 Maaf, konser gagal diumumkan. Coba lagi nanti ya!'
+    );
+  }
+  const where =
+    result.channelId && message.channel?.id && result.channelId !== message.channel.id
+      ? ` Pengumuman konser dikirim ke <#${result.channelId}>.`
+      : '';
+  return message.reply(
+    `🎤 Konser malam ini diumumkan! 🎶 ${result.songs.length} lagu dibawakan (${result.requested} dari request Lumina).${where}`
+  );
+}
+
+async function lumina(message) {
+  const rows = stats.getTopByXp(10);
+  if (rows.length === 0) {
+    return message.reply(
+      '🏆 Belum ada Lumina yang tercatat. Pakai perintah apa pun untuk mulai mengumpulkan XP!'
+    );
+  }
+  const lines = rows.map((row, index) => {
+    const medal = ['🥇', '🥈', '🥉'][index] || `\`${index + 1}.\``;
+    const badges = stats.get(row.userId)?.badges || {};
+    const badgeText = [
+      badges.birthday ? stats.BIRTHDAY_BADGE : null,
+      badges.gamer ? stats.GAMER_BADGE : null,
+      badges.requester ? stats.REQUESTER_BADGE : null,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    return `${medal} <@${row.userId}> — Lv.${row.level} • **${row.xp} XP** (${row.commands} perintah)${badgeText ? ` ${badgeText}` : ''}`;
+  });
+  return message.channel.send({
+    embeds: [
+      embed({
+        title: '🏆 Peringkat Lumina — Fans Teratas',
+        description: lines.join('\n'),
+        color: COLORS.warning,
+        footer: 'Setiap perintah = +5 XP • Fighting terus, Lumina! 💪',
+      }),
+    ],
+  });
+}
+
 async function botinfo(message) {
   const client = message.client;
   const guildCount = client.guilds?.cache?.size ?? 0;
   const userCount = client.users?.cache?.size ?? 0;
   const wsPing = Math.round(client.ws.ping);
   const builder = embed({
-    title: '🤖 Lumi Bot Info',
+    title: '🎤 Lumi Bot Info',
     color: COLORS.primary,
-    description: 'Informasi tentang Lumi Bot',
+    description: 'Idol AI Genki kesayangan para Lumina ✨',
     fields: [
       { name: 'Uptime', value: formatDuration(client.uptime || 0), inline: true },
       { name: 'Guilds', value: `${guildCount}`, inline: true },
@@ -77,6 +382,7 @@ async function botinfo(message) {
       { name: 'Prefix', value: `\`${config.prefix}\``, inline: true },
       { name: 'Memori AI', value: `${config.lumiMemorySize} pesan/user`, inline: true },
       { name: 'AI', value: config.groq.apiKey ? 'Groq aktif ✅' : 'Fallback lokal ⚠️', inline: true },
+      { name: 'Persona', value: '🎤 Genki Idol — Lumi on stage!', inline: true },
     ],
   });
   await message.channel.send({ embeds: [builder] });
@@ -159,6 +465,25 @@ async function userinfo(message, args) {
       },
       { name: 'Bergabung', value: member?.joinedTimestamp ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:F>` : 'Tidak diketahui', inline: true },
       { name: 'Akun dibuat', value: `<t:${Math.floor(user.createdTimestamp / 1000)}:F>`, inline: true },
+      {
+        name: '🎂 Ulang Tahun',
+        value: entry.birthday
+          ? `${entry.birthday.day}-${String(entry.birthday.month).padStart(2, '0')}`
+          : 'Belum diatur',
+        inline: true,
+      },
+      {
+        name: '🏅 Badge',
+        value:
+          [
+            entry.badges?.birthday ? stats.BIRTHDAY_BADGE : null,
+            entry.badges?.gamer ? stats.GAMER_BADGE : null,
+            entry.badges?.requester ? stats.REQUESTER_BADGE : null,
+          ]
+            .filter(Boolean)
+            .join('\n') || 'Belum ada',
+        inline: true,
+      },
     ],
   });
   const avatarUrl =
@@ -170,4 +495,4 @@ async function userinfo(message, args) {
   await message.channel.send({ embeds: [builder] });
 }
 
-module.exports = { ping, quote, joke, botinfo, avatar, serverinfo, userinfo, QUOTES, JOKES };
+module.exports = { ping, quote, joke, setlist, song, encore, request, requests, birthday, album, concert, lumina, botinfo, avatar, serverinfo, userinfo, QUOTES, JOKES };

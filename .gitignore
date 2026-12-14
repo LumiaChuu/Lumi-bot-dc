@@ -4,3 +4,4 @@ node_modules/
 .base/
 *.log
 .DS_Store
+data/

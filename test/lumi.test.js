@@ -47,3 +47,14 @@ test('buildMessages menyertakan system prompt dan pesan user', () => {
   assert.equal(messages[messages.length - 1].role, 'user');
   assert.equal(messages[messages.length - 1].content, 'apa kabar');
 });
+
+test('persona Genki Idol ada di system prompt dan fallback', () => {
+  const prompt = lumi.SYSTEM_PROMPT.toLowerCase();
+  assert.ok(prompt.includes('idol'), 'prompt menyebut idol');
+  assert.ok(prompt.includes('lumina'), 'prompt menyebut fanbase Lumina');
+  assert.ok(prompt.includes('lumi on stage'), 'prompt punya slogan');
+  assert.ok(Array.isArray(lumi.FALLBACKS) && lumi.FALLBACKS.length > 0);
+  for (const fallback of lumi.FALLBACKS) {
+    assert.ok(fallback.length > 0, 'fallback tidak kosong');
+  }
+});

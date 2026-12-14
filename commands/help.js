@@ -16,12 +16,21 @@ const GROUPS = [
     ],
   },
   {
-    name: '✨ AI',
+    name: '🎤 Lumi AI — Idol Stage',
     commands: [
-      ['lumi <pesan>', 'Chat dengan Lumi AI (mengingat konteks)'],
+      ['lumi <pesan>', 'Ngobrol bareng Lumi di stage (mengingat konteks)'],
       ['lumi reset', 'Hapus memori percakapan Lumi'],
-      ['quote', 'Kutipan inspiratif acak'],
+      ['quote', 'Kata penyemangat dari panggung Lumi'],
       ['joke', 'Cerita lucu'],
+      ['setlist', 'Daftar lagu konser Lumi'],
+      ['song [judul/mood]', 'Lumi menyanyikan satu lagu (+ encore)'],
+      ['encore', 'Minta lagu penutup encore'],
+      ['request <judul/mood>', 'Request lagu ke antrean konser'],
+      ['requests', 'Lihat antrean request Lumina'],
+      ['birthday [DD-MM|@user]', 'Atur/cek ulang tahun + konser spesial'],
+      ['album', 'Semua lagu katalog Lumi'],
+      ['concert [jumlah]', 'Umumkan konser dari antrean request'],
+      ['lumina', 'Peringkat Lumina berdasarkan XP'],
     ],
   },
   {
@@ -43,7 +52,7 @@ const GROUPS = [
       ['game <angka>', 'Tebak angka'],
       ['game stop', 'Hentikan game'],
       ['games', 'Cek status game'],
-      ['leaderboard', 'Peringkat tebak angka'],
+      ['leaderboard', 'Peringkat Lumina tebak angka'],
     ],
   },
 ];
@@ -62,8 +71,8 @@ function buildHelp(prefix) {
   }));
 
   return embed({
-    title: `🤖 Lumi Bot — Daftar Perintah`,
-    description: `Prefix aktif: \`${prefix}\`\n🔒 = khusus admin server.\nContoh: \`${prefix}lumi halo\`, \`${prefix}weather Jakarta\`, \`${prefix}remind 10m istirahat\``,
+    title: `🎤 Lumi Bot — Daftar Perintah`,
+    description: `🎤 Lumi on stage! ✨ Lightstick-nya mana, Lumina?\nPrefix aktif: \`${prefix}\`\n🔒 = khusus admin server.\nContoh: \`${prefix}lumi halo\`, \`${prefix}weather Jakarta\`, \`${prefix}remind 10m istirahat\``,
     color: COLORS.primary,
     fields,
   });

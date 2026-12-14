@@ -1,5 +1,6 @@
 const { embed, COLORS } = require('../lib/util');
 const game = require('../lib/game');
+const stats = require('../lib/stats');
 const { config } = require('../lib/config');
 
 async function gameCommand(message, args) {
@@ -10,8 +11,8 @@ async function gameCommand(message, args) {
     return message.channel.send({
       embeds: [
         embed({
-          title: '🎮 Game Tebak Angka',
-          description: `Aku sudah memilih angka antara **1 sampai 100**.\nTebak dengan \`${config.prefix}game <angka>\` — maksimal ${game.MAX_ATTEMPTS} percobaan!`,
+        title: '🎤 Stage Game — Tebak Angka',
+        description: `Lumi sudah memilih angka antara **1 sampai 100**! 🎲\nTebak dengan \`${config.prefix}game <angka>\` — maksimal ${game.MAX_ATTEMPTS} percobaan. Fighting, Lumina! 💪`,
           color: COLORS.primary,
         }),
       ],
@@ -20,7 +21,7 @@ async function gameCommand(message, args) {
 
   if (sub === 'stop') {
     const stopped = game.stopSession(message.author.id);
-    return message.reply(stopped ? '🛑 Game dihentikan.' : '❗ Kamu belum memulai game.');
+    return message.reply(stopped ? '🎤 Stage game dihentikan. Sampai jumpa di encore berikutnya!' : '❗ Kamu belum memulai game.');
   }
 
   if (sub === 'leaderboard') return leaderboardCommand(message);
@@ -36,11 +37,13 @@ async function gameCommand(message, args) {
   if (result.status === 'invalid') return message.reply(`❗ ${result.message}`);
 
   if (result.status === 'correct') {
+    const newBadge = stats.awardBadge(message.author.id, 'gamer');
+    const badgeNote = newBadge ? `\n🏅 Badge baru: ${stats.GAMER_BADGE}!` : '';
     return message.channel.send({
       embeds: [
         embed({
-          title: '🎉 Selamat!',
-          description: `${result.message}\nTotal permainan kamu: ${game.getStats(message.author.id).totalGames}`,
+          title: '🎉 Encore! Kamu Menang!',
+          description: `${result.message}\nTotal permainan kamu: ${game.getStats(message.author.id).totalGames}\nLightstick Lumina menyala terang! ✨${badgeNote}`,
           color: COLORS.success,
         }),
       ],
@@ -51,10 +54,10 @@ async function gameCommand(message, args) {
     return message.channel.send({
       embeds: [
         embed({
-          title: '😅 Game Over',
-          description: result.message,
-          color: COLORS.danger,
-          footer: 'Coba lagi ya!',
+        title: '😅 Stage Berakhir...',
+        description: result.message,
+        color: COLORS.danger,
+        footer: 'Jangan menyerah, comeback berikutnya pasti bisa! 💪',
         }),
       ],
     });
@@ -72,19 +75,19 @@ async function gamesCommand(message) {
   await message.channel.send({
     embeds: [
       embed({
-        title: '🎮 Status Game',
-        description: `Percobaan: **${session.attempts}/${game.MAX_ATTEMPTS}**\nSisa: **${remaining}**`,
+        title: '🎤 Status Stage Game',
+        description: `Percobaan: **${session.attempts}/${game.MAX_ATTEMPTS}**\nSisa: **${remaining}** — semangat, Lumina! 💪`,
         color: COLORS.primary,
       }),
     ],
   });
-  return message.reply('🎮 Status game ditampilkan di atas.');
+  return message.reply('🎤 Status stage game ditampilkan di atas.');
 }
 
 async function leaderboardCommand(message) {
   const rows = game.getLeaderboard(10);
   if (rows.length === 0) {
-    return message.reply('🏆 Belum ada yang memenangkan game. Jadilah yang pertama dengan `!game start`!');
+    return message.reply('🏆 Belum ada Lumina yang memenangkan stage game. Jadilah yang pertama dengan `!game start`!');
   }
 
   const lines = rows.map((row, index) => {
@@ -95,10 +98,10 @@ async function leaderboardCommand(message) {
   return message.channel.send({
     embeds: [
       embed({
-        title: '🏆 Leaderboard Tebak Angka',
+        title: '🏆 Peringkat Lumina — Tebak Angka',
         description: lines.join('\n'),
         color: COLORS.warning,
-        footer: 'Diurutkan dari tebakan paling sedikit',
+        footer: 'Diurutkan dari tebakan paling sedikit • Fighting terus, Lumina! 💪',
       }),
     ],
   });

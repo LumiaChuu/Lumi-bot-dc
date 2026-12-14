@@ -14,6 +14,7 @@ const {
 const stats = require('./lib/stats');
 const game = require('./lib/game');
 const reminders = require('./lib/reminders');
+const idol = require('./lib/idol');
 const logger = require('./lib/logger');
 const { validate, watchConfig } = require('./lib/config');
 
@@ -30,6 +31,7 @@ client.once('clientReady', () => {
   logger.info(`✅ Logged in as ${client.user.tag}`);
   logger.info(`Prefix aktif: "${config.prefix}" • cooldown ${config.cooldownSeconds}s • AI: ${config.groq.apiKey ? 'Groq' : 'fallback lokal'}`);
   reminders.start(client);
+  idol.startBirthdayScheduler(client);
   if (config.configWatch) {
     watchConfig((changed) => {
       logger.info(`Config dimuat ulang: ${changed.join(', ')} (prefix sekarang "${config.prefix}")`);
@@ -76,21 +78,34 @@ client.on('messageCreate', async (message) => {
   }
 
   try {
+    const before = stats.get(message.author.id);
+    const beforeLevel = stats.level(before.xp || 0);
     await command(message, args);
-    stats.recordCommand(message.author.id, message.member?.joinedTimestamp || null);
+    const entry = stats.recordCommand(message.author.id, message.member?.joinedTimestamp || null);
+    const afterLevel = stats.level(entry.xp || 0);
+    if (afterLevel > beforeLevel) {
+      try {
+        await message.channel.send(
+          `🌟 **Level up!** <@${message.author.id}> naik ke **Level ${afterLevel}**! 🎉 Lumi bangga banget sama kamu, Lumina! ✨`
+        );
+      } catch {
+        // abaikan — pengumuman level-up tidak boleh menggagalkan perintah
+      }
+    }
   } catch (error) {
     logger.error(`Command "${cmdName}" gagal:`, error.message);
     return message.reply('⚠️ Terjadi kesalahan saat menjalankan perintah. Coba lagi nanti.');
   }
 });
 
-// Pesan sambutan untuk member baru
+// Sambutan debut member baru: role Lumina otomatis + embed
 client.on('guildMemberAdd', async (member) => {
-  if (!config.welcomeChannelId) return;
   try {
+    const role = await idol.assignLuminaRole(member);
+    if (!config.welcomeChannelId) return;
     const channel = member.guild.channels.cache.get(config.welcomeChannelId);
     if (channel) {
-      await channel.send(`👋 Selamat datang ${member} di **${member.guild.name}**! Jangan lupa baca aturan ya.`);
+      await channel.send({ embeds: [idol.buildWelcomeEmbed(member, Boolean(role))] });
     }
   } catch (error) {
     logger.error('Welcome error:', error.message);
@@ -116,6 +131,7 @@ client
     reminders.load();
     stats.loadStats();
     game.loadGame();
+    idol.loadRequests();
   })
   .catch((error) => {
     logger.error('Gagal login ke Discord:', error.message);

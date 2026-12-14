@@ -17,8 +17,9 @@ async function weatherCommand(message, args) {
     : 'Tidak tersedia';
 
   const builder = embed({
-    title: `🌤️ Cuaca: ${data.place}`,
+    title: `🎤 Laporan Panggung — Cuaca ${data.place}`,
     description:
+      `Selamat pagi, Lumina! ☀️ Hari ini di ${data.place}:\n` +
       `${data.emoji} **${data.description}**\n` +
       `🌡️ Suhu: ${data.temperature}°C (terasa ${data.feelsLike}°C)\n` +
       `💧 Kelembapan: ${data.humidity}%\n` +
@@ -94,7 +95,7 @@ async function remindCommand(message, args) {
   });
 
   await message.reply(
-    `⏰ Oke! Aku akan mengingatkan kamu dalam **${formatDuration(ms)}** lewat DM.\n` +
+    `⏰ Jadwal latihan Lumi dicatat! 🎤 Aku akan mengingatkan kamu dalam **${formatDuration(ms)}** lewat DM.\n` +
       `ID pengingat: \`#${reminder.id}\` — batalkan dengan \`!reminder cancel ${reminder.id}\``
   );
 }
@@ -109,7 +110,7 @@ async function reminderListCommand(message) {
   await message.channel.send({
     embeds: [
       embed({
-        title: '⏰ Pengingat Aktif',
+        title: '⏰ Jadwal Latihan Lumi',
         description: lines.join('\n'),
         color: COLORS.info,
         footer: `${list.length} pengingat`,
@@ -135,10 +136,10 @@ async function pollCommand(message, args) {
   const sent = await message.channel.send({
     embeds: [
       embed({
-        title: '📊 Poll',
+        title: '🎤 Voting Lumina',
         description: question,
         color: COLORS.primary,
-        footer: `Dibuat oleh ${message.author.username}`,
+        footer: `Dibuat oleh ${message.author.username} • Pilih oshi-mu!`,
       }),
     ],
   });
@@ -151,7 +152,7 @@ async function inviteCommand(message) {
   const clientId = config.clientId || message.client.application?.id;
   if (!clientId) return message.reply('❗ CLIENT_ID belum diset di `.env`.');
   const link = `https://discord.com/api/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot`;
-  await message.reply(`🔗 Invite Lumi: ${link}`);
+  await message.reply(`🎤 Undang Lumi ke stage server kamu, Lumina! ✨\n${link}`);
 }
 
 module.exports = {
