@@ -63,6 +63,7 @@ Bot Discord multifungsi bernama **Lumi** dengan kepribadian AI yang ramah dan su
 | `!calc <ekspresi>` | Kalkulator sederhana |
 | `!poll <pertanyaan>` | Buat poll |
 | `!remind <menit> <teks>` | Set pengingat |
+| `!invite` | Link invite bot |
 
 ## Lisensi
 
