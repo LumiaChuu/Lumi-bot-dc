@@ -1,15 +1,24 @@
 {
-  "name": "workspace",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "lumi-bot-dc",
+  "version": "2.0.0",
+  "description": "Lumi — bot Discord multifungsi dengan AI companion, cuaca, terjemahan, dan pengingat persisten",
+  "main": "bot.js",
   "scripts": {
-    "start": "node bot.js"
+    "start": "node bot.js",
+    "test": "node --test \"test/**/*.test.js\""
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "discord",
+    "bot",
+    "ai",
+    "groq"
+  ],
+  "author": "LumiaChuu",
+  "license": "MIT",
   "type": "commonjs",
+  "engines": {
+    "node": ">=18.17"
+  },
   "dependencies": {
     "discord.js": "^14.28.1",
     "dotenv": "^18.0.10"
