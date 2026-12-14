@@ -17,6 +17,7 @@ const descriptions = {
   calc: 'Kalkulator sederhana',
   poll: 'Buat poll',
   remind: 'Set pengingat',
+  invite: 'Link invite bot',
 };
 
 // Response arrays (defined once)
@@ -289,6 +290,14 @@ function remind(message, args) {
   }, minutes * 60 * 1000);
 }
 
+// invite helper
+function invite(message, args) {
+  const clientId = process.env.CLIENT_ID || message.client.application?.id;
+  if (!clientId) return message.reply('❗ CLIENT_ID belum diset di .env');
+  const link = `https://discord.com/api/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot`;
+  return message.reply(`🔗 Invite bot: ${link}`);
+}
+
 // games helper
 function games(message, args) {
   const userId = message.author.id;
@@ -321,6 +330,7 @@ commandMap.set('serverinfo', serverinfo);
 commandMap.set('calc', calc);
 commandMap.set('poll', poll);
 commandMap.set('remind', remind);
+commandMap.set('invite', invite);
 
 // Export
 module.exports = {
