@@ -16,6 +16,7 @@ const descriptions = {
   serverinfo: 'Info server',
   calc: 'Kalkulator sederhana',
   poll: 'Buat poll',
+  remind: 'Set pengingat',
 };
 
 // Response arrays (defined once)
@@ -275,6 +276,19 @@ function poll(message, args) {
   });
 }
 
+// remind helper
+function remind(message, args) {
+  const minutes = parseInt(args[0], 10);
+  const text = args.slice(1).join(' ');
+  if (isNaN(minutes) || minutes < 1 || minutes > 1440 || !text) {
+    return message.reply('❗ Penggunaan: !remind <menit> <teks>');
+  }
+  message.reply(`⏰ Pengingat diset ${minutes} menit dari sekarang.`);
+  setTimeout(() => {
+    message.author.send(`⏰ Pengingat: ${text}`).catch(() => {});
+  }, minutes * 60 * 1000);
+}
+
 // games helper
 function games(message, args) {
   const userId = message.author.id;
@@ -306,6 +320,7 @@ commandMap.set('avatar', avatar);
 commandMap.set('serverinfo', serverinfo);
 commandMap.set('calc', calc);
 commandMap.set('poll', poll);
+commandMap.set('remind', remind);
 
 // Export
 module.exports = {
