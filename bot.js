@@ -2,6 +2,18 @@ require('dotenv').config();
 const { Client, IntentsBitField, EmbedBuilder } = require('discord.js');
 const { commandMap, badWords, gameSessions } = require('./commands');
 
+// Cooldown handling
+const cooldowns = new Map();
+const COOLDOWN_SECONDS = 5;
+function isOnCooldown(cmdName) {
+  const now = Date.now();
+  const last = cooldowns.get(cmdName);
+  return last ? (now - last) < COOLDOWN_SECONDS * 1000 : false;
+}
+function setCooldown(cmdName) {
+  cooldowns.set(cmdName, Date.now());
+}
+
 const client = new Client({
   intents: [
     IntentsBitField.Flags.Guilds,
@@ -44,6 +56,12 @@ client.on('messageCreate', async (message) => {
   if (!command) {
     return message.reply('❓ Perintah tidak dikenal. Ketik `!help` untuk daftar.');
   }
+
+  // Cooldown check
+  if (cooldowns.has(cmdName) && isOnCooldown(cmdName)) {
+    return message.reply('⏳ Silakan tunggu beberapa detik sebelum menggunakan perintah ini.');
+  }
+  setCooldown(cmdName);
 
   try {
     await command(message, args);

@@ -10,6 +10,12 @@ const descriptions = {
   joke: 'Cerita lucu',
   translate: 'Terjemahkan teks',
   game: 'Mainkan tebak angka',
+  games: 'Cek status game tebak angka',
+  botinfo: 'Info bot',
+  avatar: 'Tampilkan avatar user',
+  serverinfo: 'Info server',
+  calc: 'Kalkulator sederhana',
+  poll: 'Buat poll',
 };
 
 // Response arrays (defined once)
@@ -205,6 +211,70 @@ function game(message, args) {
   return message.reply(`❌ Salah! Coba angka yang ${hint}. (Percobaan ${session.attempts}/5)`);
 }
 
+// Additional commands
+function botinfo(message, args) {
+  const embed = new EmbedBuilder()
+    .setTitle('🤖 Lumi Bot Info')
+    .addFields(
+      { name: 'Uptime', value: `${Math.floor(process.uptime())}s`, inline: true },
+      { name: 'Guilds', value: `${message.client.guilds.cache.size}`, inline: true },
+      { name: 'Users', value: `${message.client.users.cache.size}`, inline: true },
+      { name: 'Ping', value: `${message.client.ws.ping}ms`, inline: true },
+    )
+    .setColor('#5865F2');
+  return message.channel.send({ embeds: [embed] });
+}
+
+function avatar(message, args) {
+  const user = message.mentions.users.first() || message.author;
+  const embed = new EmbedBuilder()
+    .setTitle(`🖼️ Avatar ${user.username}`)
+    .setImage(user.displayAvatarURL({ size: 256 }))
+    .setColor('#5865F2');
+  return message.channel.send({ embeds: [embed] });
+}
+
+function serverinfo(message, args) {
+  const guild = message.guild;
+  if (!guild) return message.reply('❗ Perintah ini hanya bisa di server.');
+  const embed = new EmbedBuilder()
+    .setTitle(`🏠 Server Info: ${guild.name}`)
+    .addFields(
+      { name: 'Owner', value: `${guild.ownerId}`, inline: true },
+      { name: 'Members', value: `${guild.memberCount}`, inline: true },
+      { name: 'Channels', value: `${guild.channels.cache.size}`, inline: true },
+      { name: 'Roles', value: `${guild.roles.cache.size}`, inline: true },
+      { name: 'Created', value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:F>`, inline: true },
+    )
+    .setColor('#5865F2');
+  return message.channel.send({ embeds: [embed] });
+}
+
+function calc(message, args) {
+  const expr = args.join(' ');
+  if (!expr) return message.reply('❗ Penggunaan: !calc <ekspresi>');
+  try {
+    // Simple eval (safe-ish for math)
+    const result = Function('"use strict";return (' + expr.replace(/[^0-9+\-*/().%\s]/g, '') + ')')();
+    return message.reply(`🧮 ${expr} = ${result}`);
+  } catch (e) {
+    return message.reply('❌ Ekspresi tidak valid.');
+  }
+}
+
+function poll(message, args) {
+  const question = args.join(' ');
+  if (!question) return message.reply('❗ Penggunaan: !poll <pertanyaan>');
+  const embed = new EmbedBuilder()
+    .setTitle('📊 Poll')
+    .setDescription(question)
+    .setColor('#5865F2');
+  return message.channel.send({ embeds: [embed] }).then(msg => {
+    msg.react('👍');
+    msg.react('👎');
+  });
+}
+
 // Build command map
 const commandMap = new Map();
 commandMap.set('ping', ping);
@@ -215,6 +285,12 @@ commandMap.set('weather', weather);
 commandMap.set('joke', joke);
 commandMap.set('translate', translate);
 commandMap.set('game', game);
+commandMap.set('games', games);
+commandMap.set('botinfo', botinfo);
+commandMap.set('avatar', avatar);
+commandMap.set('serverinfo', serverinfo);
+commandMap.set('calc', calc);
+commandMap.set('poll', poll);
 
 // Export
 module.exports = {
@@ -222,3 +298,17 @@ module.exports = {
   badWords,
   gameSessions,
 };
+
+function games(message, args) {
+  const userId = message.author.id;
+  const session = gameSessions.get(userId);
+  if (!session) {
+    return message.reply('❗ Kamu belum memulai game. Ketik `!game start` dulu.');
+  }
+  const remaining = 5 - session.attempts;
+  const embed = new EmbedBuilder()
+    .setTitle('🎮 Status Game')
+    .setDescription(`Target: ${session.target}\nPercobaan: ${session.attempts}/5\nSisa: ${remaining}`)
+    .setColor('#5865F2');
+  return message.channel.send({ embeds: [embed] });
+}
