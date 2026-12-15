@@ -60,6 +60,44 @@ async function joke(message) {
   await message.reply(pick(JOKES));
 }
 
+async function mood(message) {
+  const daily = require('../lib/companion').getDailyMood();
+  await message.channel.send({
+    embeds: [embed({
+      title: `🌈 Mood Lumi Hari Ini: ${daily.name}`,
+      description: `${daily.emoji} ${daily.description}\n\nLumi akan membawa energi ini ke panggung hari ini, Lumina! ✨`,
+      color: COLORS.primary,
+      footer: 'Mood berganti setiap hari (UTC) • Lumi on stage!',
+    })],
+  });
+}
+
+async function checkin(message) {
+  const result = stats.checkIn(message.author.id);
+  if (!result.awarded) {
+    return message.reply(`💜 Kamu sudah check-in hari ini, Lumina! Total affinity: **${result.affinity}** • Streak: **${result.streak} hari**. Sampai jumpa besok! ✨`);
+  }
+  const bond = require('../lib/companion').getBondLevel(result.affinity);
+  return message.reply(`🎤 Check-in berhasil! Lumi senang kamu mampir hari ini! **+10 Affinity** 💜\nAffinity: **${result.affinity}** • Bond: **${bond.name}** • Streak: **${result.streak} hari**`);
+}
+
+async function bond(message) {
+  const result = stats.getBond(message.author.id);
+  const level = require('../lib/companion').getBondLevel(result.affinity);
+  const next = require('../lib/companion').nextBondLevel(result.affinity);
+  const progressText = next
+    ? `${result.affinity - level.min}/${next.min - level.min} menuju **${next.name}**`
+    : 'Level bond tertinggi tercapai! 🌟';
+  return message.channel.send({
+    embeds: [embed({
+      title: `💜 Bond Lumi & ${message.author.username}`,
+      description: `**${level.emoji} ${level.name}**\n${level.description}\n\nAffinity: **${result.affinity}**\nProgress: ${progressText}\nCheck-in streak: **${result.streak} hari**`,
+      color: COLORS.primary,
+      footer: 'Bond bertambah lewat check-in harian • Lumi on stage!',
+    })],
+  });
+}
+
 async function setlist(message, args) {
   const count = Number.parseInt(args[0], 10);
   const { songs, requested } = idol.buildSetlistFromRequests(Number.isFinite(count) ? count : 3);
@@ -458,6 +496,7 @@ async function userinfo(message, args) {
       { name: 'Level', value: `${prog.level}`, inline: true },
       { name: 'XP', value: `${prog.xp}`, inline: true },
       { name: 'Perintah', value: `${entry.commands}`, inline: true },
+      { name: '💜 Affinity', value: `${stats.getBond(user.id).affinity} • ${require('../lib/companion').getBondLevel(stats.getBond(user.id).affinity).name}`, inline: true },
       {
         name: 'Progress',
         value: `${prog.current}/${prog.needed} XP (${prog.percent}%)`,
@@ -495,4 +534,4 @@ async function userinfo(message, args) {
   await message.channel.send({ embeds: [builder] });
 }
 
-module.exports = { ping, quote, joke, setlist, song, encore, request, requests, birthday, album, concert, lumina, botinfo, avatar, serverinfo, userinfo, QUOTES, JOKES };
+module.exports = { ping, quote, joke, mood, checkin, bond, setlist, song, encore, request, requests, birthday, album, concert, lumina, botinfo, avatar, serverinfo, userinfo, QUOTES, JOKES };

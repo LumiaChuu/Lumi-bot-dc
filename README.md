@@ -12,6 +12,7 @@ Bot Discord multifungsi bernama **Lumi** — idol AI Genki yang selalu tampil di
 - **Mini-game Tebak Angka** (`!game start`, `!game <angka>`, `!games`)
 - **Kata penyemangat** (`!quote`) dan **cerita lucu** (`!joke`)
 - **Konser mini** (`!setlist`, `!song`, `!encore`), request lagu, ulang tahun, badge, XP, leaderboard, role Lumina, dan mode malam.
+- **Lumina Companion** — mood harian Lumi (`!mood`), check-in harian dengan +10 affinity (`!checkin`), streak, dan tingkat bond fan (`!bond`). Affinity tersimpan bersama statistik dan check-in dibatasi sekali per hari UTC.
 - **Utilitas** — `!weather`, `!translate`, `!calc`, `!poll`, `!remind`, `!ping`, `!avatar`, `!serverinfo`, `!botinfo`.
 
 ## Setup
