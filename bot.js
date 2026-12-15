@@ -17,6 +17,7 @@ const reminders = require('./lib/reminders');
 const idol = require('./lib/idol');
 const logger = require('./lib/logger');
 const { validate, watchConfig } = require('./lib/config');
+const { parseCommandMessage } = require('./lib/command-parser');
 
 const client = new Client({
   intents: [
@@ -44,37 +45,26 @@ client.once('clientReady', () => {
 client.on('messageCreate', async (message) => {
   if (message.author.bot) return;
 
-  const prefix = config.prefix || '!';
-  const mentionPrefix = `<@${client.user?.id}>`;
-  let body = message.content;
-
-  if (body.startsWith(mentionPrefix)) {
-    body = body.slice(mentionPrefix.length).trim();
-  } else if (body.startsWith(prefix)) {
-    body = body.slice(prefix.length).trim();
-  } else {
-    return;
-  }
-
-  const args = body.split(/\s+/).filter(Boolean);
-  const cmdName = args.shift().toLowerCase();
-  if (!cmdName) return;
-
-  if (!NO_COOLDOWN.has(cmdName) && isOnCooldown(message.author.id, cmdName)) {
-    const wait = Math.ceil(remainingCooldown(message.author.id, cmdName) / 1000);
-    return message.reply(`⏳ Tunggu ${wait} detik lagi sebelum memakai \`${cmdName}\`.`);
-  }
-  if (!NO_COOLDOWN.has(cmdName) && commandMap.has(cmdName)) {
-    setCooldown(message.author.id, cmdName);
-  }
+  const parsed = parseCommandMessage(message.content, client.user?.id, config.prefix || '!');
+  if (!parsed) return;
+  const { cmdName, args } = parsed;
 
   const command = commandMap.get(cmdName);
   if (!command) {
     return message.reply(`❓ Perintah tidak dikenal. Ketik \`${config.prefix}help\` untuk daftar perintah.`);
   }
 
+  // Periksa izin sebelum cooldown agar pengguna yang ditolak tidak kehilangan cooldown.
   if (!canRun(message, cmdName)) {
     return message.reply(denyMessage(cmdName));
+  }
+
+  if (!NO_COOLDOWN.has(cmdName) && isOnCooldown(message.author.id, cmdName)) {
+    const wait = Math.ceil(remainingCooldown(message.author.id, cmdName) / 1000);
+    return message.reply(`⏳ Tunggu ${wait} detik lagi sebelum memakai \`${cmdName}\`.`);
+  }
+  if (!NO_COOLDOWN.has(cmdName)) {
+    setCooldown(message.author.id, cmdName);
   }
 
   try {
@@ -93,8 +83,12 @@ client.on('messageCreate', async (message) => {
       }
     }
   } catch (error) {
-    logger.error(`Command "${cmdName}" gagal:`, error.message);
-    return message.reply('⚠️ Terjadi kesalahan saat menjalankan perintah. Coba lagi nanti.');
+    logger.error(`Command "${cmdName}" gagal:`, error);
+    try {
+      await message.reply('⚠️ Terjadi kesalahan saat menjalankan perintah. Coba lagi nanti.');
+    } catch (replyError) {
+      logger.warn('Gagal mengirim pesan error ke channel:', replyError.message);
+    }
   }
 });
 
@@ -108,15 +102,15 @@ client.on('guildMemberAdd', async (member) => {
       await channel.send({ embeds: [idol.buildWelcomeEmbed(member, Boolean(role))] });
     }
   } catch (error) {
-    logger.error('Welcome error:', error.message);
+    logger.error('Welcome error:', error);
   }
 });
 
-client.on('error', (error) => logger.error('Client error:', error.message));
-client.on('shardError', (error) => logger.error('Shard error:', error.message));
+client.on('error', (error) => logger.error('Client error:', error));
+client.on('shardError', (error) => logger.error('Shard error:', error));
 client.on('disconnect', () => logger.warn('Terputus dari gateway, mencoba menyambung ulang...'));
 
-process.on('unhandledRejection', (reason) => logger.error('Unhandled rejection:', String(reason)));
+process.on('unhandledRejection', (reason) => logger.error('Unhandled rejection:', reason));
 
 try {
   validate();
@@ -134,6 +128,6 @@ client
     idol.loadRequests();
   })
   .catch((error) => {
-    logger.error('Gagal login ke Discord:', error.message);
+    logger.error('Gagal login ke Discord:', error);
     process.exit(1);
   });
