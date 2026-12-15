@@ -4,93 +4,44 @@ Bot Discord multifungsi bernama **Lumi** — idol AI Genki yang selalu tampil di
 
 ## Fitur
 
-- **AI Chat** (`!lumi <pesan>`) — Powered by Groq Chat Completions (model `openai/gpt-oss-120b`)
+- **AI Chat** (`!lumi <pesan>`) — Powered by Groq Chat Completions, dengan fallback lokal.
+- **AI safeguards** — batas panjang input, timeout API, batas request per user, pencegahan request paralel, dan memori per-user yang dibatasi.
+- **Reset memori** (`!lumi reset`) — hapus riwayat obrolan AI milik sendiri.
 - **Mini-game Tebak Angka** (`!game start`, `!game <angka>`, `!games`)
-- **Kata penyemangat dari panggung Lumi** (`!quote`)
-- **Cerita lucu** (`!joke`)
-- **Konser mini Lumi** (`!setlist`, `!song`, `!encore`) — Lumi "menyanyikan" lagu buatan sendiri, dengan encore otomatis setelah lagu dan efek lightstick ✨
-- **Request lagu fans** (`!request`, `!requests`) — fans bisa memesan lagu ke antrean konser (persisten); `!song` tanpa argumen menyanyikan request terdepan, `!setlist` mendahulukan lagu request
-- **Konser ulang tahun** (`!birthday`) — atur tanggal ulang tahunmu (`!birthday 17-08`), Lumi konser spesial tepat di harinya; bonus **+50 XP** & badge **🎂 Birthday Lumina** sekali setahun, plus pengumuman otomatis tiap pagi (~09:00) ke channel welcome/pengumuman
-- **Album Lumi** (`!album`) — semua lagu katalog Lumi dalam satu embed
-- **Konser terjadwal** (`!concert`) — umumkan setlist dari antrean request ke channel pengumuman konser
-- **Badge Lumina** — 🎂 Birthday (ulang tahun), 🎮 Gamer (menang game), 🎶 Requester (request lagu pertama); tampil di `!userinfo` & `!lumina`
-- **Pengumuman level-up** — Lumi mengumumkan saat Lumina naik level di channel asal perintah
-- **Peringkat Lumina** (`!lumina`) — leaderboard fans berdasarkan XP dari aktivitas perintah
-- **Role Lumina otomatis** — member baru langsung dapat role fanbase + embed sambutan debut
-- **Mode malam** — di jam malam Lumi jadi ngantuk (prompt + fallback berubah)
-- **Info bot/server** (`!botinfo`, `!serverinfo`)
-- **Avatar** (`!avatar`)
-- **Kalkulator** (`!calc`)
-- **Poll** (`!poll`)
-- **Terjemahan** (`!translate`)
-- **Cuaca** (`!weather`)
-- **Ping** (`!ping`)
+- **Kata penyemangat** (`!quote`) dan **cerita lucu** (`!joke`)
+- **Konser mini** (`!setlist`, `!song`, `!encore`), request lagu, ulang tahun, badge, XP, leaderboard, role Lumina, dan mode malam.
+- **Utilitas** — `!weather`, `!translate`, `!calc`, `!poll`, `!remind`, `!ping`, `!avatar`, `!serverinfo`, `!botinfo`.
 
 ## Setup
 
-1. Clone repo:
+1. Clone dan install:
    ```bash
    git clone https://github.com/LumiaChuu/Lumi-bot-dc.git
    cd Lumi-bot-dc
-   ```
-
-2. Install dependencies:
-   ```bash
    npm install
    ```
+2. Salin `.env.example` menjadi `.env`, lalu isi `DISCORD_TOKEN` dan opsional `GROQ_API_KEY`.
+3. Jalankan `npm start`; test dengan `npm test`.
 
-3. Buat file `.env`:
-   ```env
-   DISCORD_TOKEN=token_bot_discord_kamu
-   GROQ_API_KEY=api_key_groq_kamu
-   GROQ_MODEL=openai/gpt-oss-120b
-   ```
+## Konfigurasi AI
 
-4. Jalankan bot:
-   ```bash
-   npm start
-   ```
+| Variabel | Default | Keterangan |
+|---|---:|---|
+| `LUMI_MEMORY_SIZE` | 10 | Maksimal pasangan percakapan yang disimpan per user |
+| `LUMI_MAX_TOKENS` | 500 | Batas token jawaban |
+| `LUMI_TEMPERATURE` | 0.8 | Kreativitas jawaban (0–2) |
+| `LUMI_REQUEST_TIMEOUT_MS` | 15000 | Timeout panggilan Groq |
+| `LUMI_MAX_INPUT_CHARS` | 1500 | Panjang maksimum input |
+| `LUMI_REQUESTS_PER_MINUTE` | 6 | Batas request AI per user per menit |
+| `LUMI_MIN_REQUEST_INTERVAL_MS` | 4000 | Jeda minimum antar-request AI |
+| `LUMI_MAX_MEMORY_USERS` | 500 | Batas jumlah user dalam cache memori |
 
-## Perintah
+Batas request diterapkan ketika Groq aktif. Tanpa API key, Lumi tetap memakai fallback lokal. Memori AI bersifat sementara di RAM dan akan hilang saat bot restart; `!lumi reset` menghapus memori user saat itu.
 
-| Perintah | Deskripsi |
-|----------|-----------|
-| `!ping` | Cek latensi bot |
-| `!help` | Tampilkan daftar perintah |
-| `!lumi <pesan>` | Chat dengan Lumi AI |
-| `!quote` | Kata penyemangat dari panggung Lumi |
-| `!weather` | Cek cuaca |
-| `!joke` | Cerita lucu |
-| `!setlist [jumlah]` | Daftar lagu konser Lumi (request didahulukan) |
-| `!song [judul/mood]` | Lumi menyanyikan satu lagu (+ encore & lightstick); tanpa argumen = request terdepan |
-| `!encore` | Minta lagu penutup encore |
-| `!request <judul/mood>` | Request lagu ke antrean konser |
-| `!requests` | Lihat antrean request Lumina |
-| `!birthday [DD-MM\|@user]` | Atur/cek ulang tahun + konser spesial (+ bonus XP & badge) |
-| `!album` | Semua lagu katalog Lumi |
-| `!concert [jumlah]` | Umumkan konser dari antrean request |
-| `!lumina` | Peringkat Lumina berdasarkan XP |
-| `!translate <teks> <bahasa>` | Terjemahkan teks |
-| `!game start` 🔒 | Mulai game tebak angka |
-| `!game <angka>` 🔒 | Tebak angka |
-| `!game stop` 🔒 | Hentikan game |
-| `!games` 🔒 | Cek status game |
-| `!botinfo` | Info bot |
-| `!avatar` | Tampilkan avatar user |
-| `!serverinfo` | Info server |
-| `!calc <ekspresi>` | Kalkulator sederhana |
-| `!poll <pertanyaan>` 🔒 | Buat poll |
-| `!remind <menit> <teks>` 🔒 | Set pengingat |
-| `!invite` | Link invite bot |
+## Izin
 
-## Izin & Hot-reload
-
-- **Perintah 🔒 khusus admin** — hanya bisa dipakai user dengan izin `Administrator`, `Manage Guild`, atau `Manage Messages`, pemilik server, atau yang terdaftar di `ADMIN_USER_IDS`. Daftar perintah admin-only bisa diubah lewat `ADMIN_ONLY_COMMANDS` (pisah koma); kosongkan untuk memakai default (`poll, remind, reminder, game, games, leaderboard`).
-- **Hot-reload `.env`** — perubahan file `.env` langsung diterapkan tanpa restart bot (kecuali `DISCORD_TOKEN` yang tetap butuh restart karena bot sudah login). Matikan dengan `CONFIG_WATCH=0`.
-- **Role Lumina & mode malam** — member baru otomatis diberi role "Lumina" (dibuat bila belum ada; pakai `LUMINA_ROLE_ID` untuk role tertentu). Mode malam Lumi aktif pukul 23:00–05:00 waktu server bot, bisa diubah lewat `NIGHT_START_HOUR`/`NIGHT_END_HOUR` (samakan kedua jam untuk menonaktifkan). Bot butuh izin **Manage Roles** untuk memberi role.
-- **Pengumuman ulang tahun otomatis** — tiap pagi sekitar 09:00 waktu server bot, Lumi mengumumkan konser ulang tahun hari itu ke `BIRTHDAY_ANNOUNCE_CHANNEL_ID` (kosong = `WELCOME_CHANNEL_ID`, lalu channel teks pertama yang bisa diakses bot). Bonus +50 XP & badge diberikan sekali per tahun kalender.
-- **Konser terjadwal** — `!concert` mengumumkan setlist (antrean request didahulukan) ke `CONCERT_CHANNEL_ID` (kosong = `BIRTHDAY_ANNOUNCE_CHANNEL_ID` → `WELCOME_CHANNEL_ID` → channel teks pertama).
+Perintah admin-only mengikuti `ADMIN_ONLY_COMMANDS` dan `ADMIN_USER_IDS`. Bot hanya merespons command; tidak ada sensor kata atau moderasi otomatis.
 
 ## Lisensi
 
-ISC
+MIT
