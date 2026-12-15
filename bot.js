@@ -45,11 +45,12 @@ client.on('messageCreate', async (message) => {
   if (message.author.bot) return;
 
   const prefix = config.prefix || '!';
-  const mentionPrefix = `<@${client.user?.id}>`;
+  const mentionPrefix = new RegExp(`^<@!?${client.user?.id}>`);
   let body = message.content;
 
-  if (body.startsWith(mentionPrefix)) {
-    body = body.slice(mentionPrefix.length).trim();
+  const mentionMatch = body.match(mentionPrefix);
+  if (mentionMatch) {
+    body = body.slice(mentionMatch[0].length).trim();
   } else if (body.startsWith(prefix)) {
     body = body.slice(prefix.length).trim();
   } else {
