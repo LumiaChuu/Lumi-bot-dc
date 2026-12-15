@@ -90,3 +90,27 @@ test('rate limiter menolak request yang terlalu rapat', () => {
   assert.equal(blocked.allowed, false);
   assert.equal(blocked.reason, 'interval');
 });
+
+
+test('global rate limiter membatasi request gabungan semua pengguna', () => {
+  const oldMinute = config.lumiGlobalRequestsPerMinute;
+  const oldDay = config.lumiGlobalRequestsPerDay;
+  config.lumiGlobalRequestsPerMinute = 2;
+  config.lumiGlobalRequestsPerDay = 10;
+  const now = Date.now() + 10 * 24 * 60 * 60 * 1000;
+  assert.equal(lumi.checkGlobalRequestLimit(now).allowed, true);
+  assert.equal(lumi.checkGlobalRequestLimit(now + 1).allowed, true);
+  const blocked = lumi.checkGlobalRequestLimit(now + 2);
+  config.lumiGlobalRequestsPerMinute = oldMinute;
+  config.lumiGlobalRequestsPerDay = oldDay;
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.reason, 'global-minute');
+});
+
+test('config menyediakan batas global gratis yang konservatif', () => {
+  const cfg = buildConfig({});
+  assert.equal(cfg.lumiGlobalRequestsPerMinute, 8);
+  assert.equal(cfg.lumiGlobalRequestsPerDay, 90);
+  assert.equal(cfg.lumiMaxTokens, 350);
+  assert.equal(cfg.lumiMemorySize, 6);
+});
