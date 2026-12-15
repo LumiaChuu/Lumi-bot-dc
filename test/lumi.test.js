@@ -90,3 +90,51 @@ test('rate limiter menolak request yang terlalu rapat', () => {
   assert.equal(blocked.allowed, false);
   assert.equal(blocked.reason, 'interval');
 });
+
+
+test('mood Lumi menyesuaikan konteks pesan', () => {
+  const now = new Date(2026, 5, 15, 14, 0, 0);
+  assert.equal(lumi.inferMood('aku lagi sedih dan capek', now), 'lembut');
+  assert.equal(lumi.inferMood('Lumi kamu keren banget', now), 'malu');
+  assert.equal(lumi.inferMood('tolong jelaskan API', now), 'fokus');
+  assert.equal(lumi.inferMood('halo Lumi', now), 'genki');
+});
+
+test('konteks mood disisipkan ke system prompt', () => {
+  lumi.updateMood('mood-user', 'aku sedang sedih', new Date(2026, 5, 15, 14, 0, 0));
+  const messages = lumi.buildMessages('mood-user', 'temani aku', new Date(2026, 5, 15, 14, 0, 0));
+  assert.match(messages[0].content, /lembut, sabar, dan penuh empati/);
+});
+
+test('fallback lokal merespons konteks dasar tanpa jawaban acak', () => {
+  assert.match(lumi.buildLocalFallback('fallback-hi', 'halo', new Date(2026, 5, 15, 14, 0, 0)), /Senang lihat kamu mampir/);
+  assert.match(lumi.buildLocalFallback('fallback-sad', 'aku sedang sedih', new Date(2026, 5, 15, 14, 0, 0)), /mau dengerin/);
+  assert.match(lumi.buildLocalFallback('fallback-q', 'berapa 2 + 2?', new Date(2026, 5, 15, 14, 0, 0)), /tidak tersedia/);
+});
+
+
+test('tes tidak pernah memanggil Groq meski API key tersedia', async () => {
+  const originalKey = config.groq.apiKey;
+  const originalFetch = global.fetch;
+  let fetchCalled = false;
+  config.groq.apiKey = 'test-key';
+  global.fetch = async () => {
+    fetchCalled = true;
+    throw new Error('Network tidak boleh dipanggil saat tes');
+  };
+
+  try {
+    const reply = await lumi.getLumiAIResponse('user-no-network', 'halo lumi');
+    assert.equal(fetchCalled, false);
+    assert.match(reply, /Senang lihat kamu mampir/);
+  } finally {
+    config.groq.apiKey = originalKey;
+    global.fetch = originalFetch;
+  }
+});
+
+test('pesan emosional tetap mendapat mood lembut meski dikirim malam hari', () => {
+  const night = new Date(2026, 5, 15, 23, 30, 0);
+  assert.equal(lumi.inferMood('aku sedih dan kesepian', night), 'lembut');
+  assert.equal(lumi.inferMood('halo Lumi', night), 'ngantuk');
+});
