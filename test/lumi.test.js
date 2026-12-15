@@ -111,3 +111,30 @@ test('fallback lokal merespons konteks dasar tanpa jawaban acak', () => {
   assert.match(lumi.buildLocalFallback('fallback-sad', 'aku sedang sedih', new Date(2026, 5, 15, 14, 0, 0)), /mau dengerin/);
   assert.match(lumi.buildLocalFallback('fallback-q', 'berapa 2 + 2?', new Date(2026, 5, 15, 14, 0, 0)), /tidak tersedia/);
 });
+
+
+test('tes tidak pernah memanggil Groq meski API key tersedia', async () => {
+  const originalKey = config.groq.apiKey;
+  const originalFetch = global.fetch;
+  let fetchCalled = false;
+  config.groq.apiKey = 'test-key';
+  global.fetch = async () => {
+    fetchCalled = true;
+    throw new Error('Network tidak boleh dipanggil saat tes');
+  };
+
+  try {
+    const reply = await lumi.getLumiAIResponse('user-no-network', 'halo lumi');
+    assert.equal(fetchCalled, false);
+    assert.match(reply, /Senang lihat kamu mampir/);
+  } finally {
+    config.groq.apiKey = originalKey;
+    global.fetch = originalFetch;
+  }
+});
+
+test('pesan emosional tetap mendapat mood lembut meski dikirim malam hari', () => {
+  const night = new Date(2026, 5, 15, 23, 30, 0);
+  assert.equal(lumi.inferMood('aku sedih dan kesepian', night), 'lembut');
+  assert.equal(lumi.inferMood('halo Lumi', night), 'ngantuk');
+});
