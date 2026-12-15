@@ -17,7 +17,7 @@ async function lumiCommand(message, args) {
       const cleared = lumi.resetMemory(message.author.id);
       return message.reply(cleared ? '🧹 Riwayat percakapanmu sudah dibersihkan.' : 'Belum ada riwayat yang perlu dibersihkan.');
     }
-    return message.reply(`💾 Penyimpanan memori: **${lumi.isMemoryPersistenceEnabled(message.author.id) ? 'Aktif' : 'Nonaktif'}**. Gunakan `!lumi memory on|off|clear`.`);
+    return message.reply('💾 Penyimpanan memori: **' + (lumi.isMemoryPersistenceEnabled(message.author.id) ? 'Aktif' : 'Nonaktif') + '**. Gunakan `!lumi memory on|off|clear`.');
   }
   if (args[0] === 'reset') {
     const cleared = lumi.resetMemory(message.author.id);
