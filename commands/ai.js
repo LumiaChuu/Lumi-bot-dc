@@ -3,6 +3,22 @@ const { config } = require('../lib/config');
 const lumi = require('../lib/lumi');
 
 async function lumiCommand(message, args) {
+  if (args[0] === 'memory') {
+    const action = (args[1] || 'status').toLowerCase();
+    if (action === 'on') {
+      lumi.setMemoryPersistence(message.author.id, true);
+      return message.reply('💾 Memori AI persisten aktif. Mulai sekarang percakapan Lumi dapat diingat setelah restart. Ketik `!lumi memory off` untuk mematikannya.');
+    }
+    if (action === 'off') {
+      lumi.setMemoryPersistence(message.author.id, false);
+      return message.reply('🔒 Memori persisten dinonaktifkan dan riwayat tersimpan milikmu dihapus.');
+    }
+    if (action === 'clear') {
+      const cleared = lumi.resetMemory(message.author.id);
+      return message.reply(cleared ? '🧹 Riwayat percakapanmu sudah dibersihkan.' : 'Belum ada riwayat yang perlu dibersihkan.');
+    }
+    return message.reply(`💾 Penyimpanan memori: **${lumi.isMemoryPersistenceEnabled(message.author.id) ? 'Aktif' : 'Nonaktif'}**. Gunakan `!lumi memory on|off|clear`.`);
+  }
   if (args[0] === 'reset') {
     const cleared = lumi.resetMemory(message.author.id);
     return message.reply(

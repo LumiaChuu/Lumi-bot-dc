@@ -6,7 +6,9 @@ Bot Discord multifungsi bernama **Lumi** — idol AI Genki yang selalu tampil di
 
 - **AI Chat** (`!lumi <pesan>`) — Powered by Groq Chat Completions, dengan fallback lokal.
 - **AI safeguards** — batas panjang input, timeout API, batas request per user, pencegahan request paralel, dan memori per-user yang dibatasi.
-- **Reset memori** (`!lumi reset`) — hapus riwayat obrolan AI milik sendiri.
+- **Memori AI persisten opsional** (`!lumi memory on|off|clear`) — hanya disimpan setelah user memilih opt-in; off menghapus riwayat persisten miliknya.
+- **Dashboard admin** (`!dashboard`) — ringkasan uptime, server, XP, game, reminder, dan request lagu.
+- **Backup/restore admin** (`!backup create`, `!backup restore <nama-file>`) — snapshot JSON data XP, game, pengingat, dan request lagu.
 - **Mini-game Tebak Angka** (`!game start`, `!game <angka>`, `!games`)
 - **Kata penyemangat** (`!quote`) dan **cerita lucu** (`!joke`)
 - **Konser mini** (`!setlist`, `!song`, `!encore`), request lagu, ulang tahun, badge, XP, leaderboard, role Lumina, dan mode malam.
@@ -36,7 +38,9 @@ Bot Discord multifungsi bernama **Lumi** — idol AI Genki yang selalu tampil di
 | `LUMI_MIN_REQUEST_INTERVAL_MS` | 4000 | Jeda minimum antar-request AI |
 | `LUMI_MAX_MEMORY_USERS` | 500 | Batas jumlah user dalam cache memori |
 
-Batas request diterapkan ketika Groq aktif. Tanpa API key, Lumi tetap memakai fallback lokal. Memori AI bersifat sementara di RAM dan akan hilang saat bot restart; `!lumi reset` menghapus memori user saat itu.
+Batas request diterapkan ketika Groq aktif. Tanpa API key, Lumi tetap memakai fallback lokal. Memori AI tidak dipersistenkan secara default. User dapat memilih `!lumi memory on` untuk menyimpan riwayat setelah restart; `off` menonaktifkan dan menghapus riwayat persisten, sedangkan `clear` membersihkan riwayat. File disimpan lokal di `LUMI_MEMORY_FILE` (default `data/lumi-memory.json`).
+
+Backup dibuat lokal di `data/backups/` dan tidak mencakup token/API key. Simpan salinan folder backup di luar mesin bot untuk perlindungan terhadap kehilangan disk. Perintah dashboard dan backup hanya untuk admin sesuai `ADMIN_ONLY_COMMANDS`.
 
 ## Izin
 

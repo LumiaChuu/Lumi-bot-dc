@@ -126,6 +126,7 @@ client
     stats.loadStats();
     game.loadGame();
     idol.loadRequests();
+    require('./lib/lumi').loadMemory();
   })
   .catch((error) => {
     logger.error('Gagal login ke Discord:', error);

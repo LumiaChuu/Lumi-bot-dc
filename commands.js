@@ -7,6 +7,7 @@ const helpCmd = require('./commands/help');
 const ai = require('./commands/ai');
 const util = require('./commands/util');
 const gameCmds = require('./commands/game');
+const admin = require('./commands/admin');
 
 // Cooldown per-user: `${userId}:${cmdName}` -> timestamp
 const cooldowns = new Map();
@@ -72,6 +73,8 @@ commandMap.set('remind', util.remind);
 commandMap.set('game', gameCmds.game);
 commandMap.set('games', gameCmds.games);
 commandMap.set('leaderboard', gameCmds.leaderboard);
+commandMap.set('dashboard', admin.dashboard);
+commandMap.set('backup', admin.backup);
 
 // `!reminder list` / `!reminder cancel <id>`
 commandMap.set('reminder', async (message, args) => {

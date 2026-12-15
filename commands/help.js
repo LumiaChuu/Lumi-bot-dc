@@ -19,7 +19,8 @@ const GROUPS = [
     name: '🎤 Lumi AI — Idol Stage',
     commands: [
       ['lumi <pesan>', 'Ngobrol bareng Lumi di stage (mengingat konteks)'],
-      ['lumi reset', 'Hapus memori percakapan Lumi'],
+      ['lumi reset', 'Hapus memori percakapan sementara'],
+      ['lumi memory on|off|clear', 'Kelola penyimpanan memori AI persisten milikmu'],
       ['quote', 'Kata penyemangat dari panggung Lumi'],
       ['joke', 'Cerita lucu'],
       ['setlist', 'Daftar lagu konser Lumi'],
@@ -53,6 +54,8 @@ const GROUPS = [
       ['game stop', 'Hentikan game'],
       ['games', 'Cek status game'],
       ['leaderboard', 'Peringkat Lumina tebak angka'],
+      ['dashboard', 'Dashboard statistik bot (admin)'],
+      ['backup create|restore <file>', 'Backup atau pulihkan data bot (admin)'],
     ],
   },
 ];
