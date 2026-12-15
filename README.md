@@ -7,7 +7,6 @@ Bot Discord multifungsi bernama **Lumi** — idol AI Genki yang selalu tampil di
 - **AI Chat** (`!lumi <pesan>`) — Powered by Groq Chat Completions, dengan fallback lokal.
 - **AI safeguards** — batas panjang input, timeout API, batas request per user, pencegahan request paralel, dan memori per-user yang dibatasi.
 - **Kepribadian adaptif Lumi** — deteksi sapaan, pujian, rasa terima kasih, kabar bahagia, dan curhat; respons empatik; fallback kontekstual; mood harian dan bond Lumina ikut memberi konteks pada AI.
-- **Kepribadian adaptif Lumi** — deteksi sapaan, pujian, rasa terima kasih, kabar bahagia, dan curhat; respons empatik; fallback kontekstual; mood harian dan bond Lumina ikut memberi konteks pada AI.
 - **Memori AI persisten opsional** (`!lumi memory on|off|clear`) — hanya disimpan setelah user memilih opt-in; off menghapus riwayat persisten miliknya.
 - **Dashboard admin** (`!dashboard`) — ringkasan uptime, server, XP, game, reminder, dan request lagu.
 - **Backup/restore admin** (`!backup create`, `!backup restore <nama-file>`) — snapshot JSON data XP, game, pengingat, dan request lagu.
