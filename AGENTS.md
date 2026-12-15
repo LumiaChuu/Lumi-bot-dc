@@ -26,6 +26,6 @@
 - **Hot-reload `.env`** — `lib/config.js` mengekspor objek config yang sama dan memutasinya in-place saat `reloadConfig()`; `watchConfig()` memantau `.env` (debounce, `unref`). `DISCORD_TOKEN` sengaja tidak diganti saat runtime. Matikan dengan `CONFIG_WATCH=0`.
 
 ## Pitfall
-- `node --test test/` gagal di Node 22 — pakai glob: `node --test "test/**/*.test.js"`.
+- Gunakan `npm test` (script memakai glob shell `test/*.test.js` agar kompatibel dengan Node 18, 20, dan 22).
 - `lib/util.js` require `discord.js`, jadi test util/commands perlu `node_modules` terpasang.
 - Jangan taruh `poll`/`invite` di dua file — sekarang hanya di `commands/util.js`.
