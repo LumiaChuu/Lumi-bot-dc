@@ -124,7 +124,7 @@ async function reminderCancelCommand(message, args) {
   const id = Number(args[0]);
   if (!Number.isInteger(id)) return message.reply('❗ Penggunaan: `!reminder cancel <id>`');
 
-  const removed = reminders.remove(id);
+  const removed = reminders.remove(id, message.author.id);
   if (!removed) return message.reply(`❓ Pengingat \`#${id}\` tidak ditemukan.`);
   return message.reply(`🛑 Pengingat \`#${id}\` dibatalkan.`);
 }
